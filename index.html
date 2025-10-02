@@ -94,7 +94,21 @@
 			<div class="col-3 col-1-sm"></div>			        
 		</div>
 	</div>
-	<div class="btn" id="rst" onclick="reset()">Reset</div>		
+	<div class="game-controls">
+		<div class="btn" id="rst" onclick="reset()">Reset</div>
+		<div class="btn" id="history-toggle" onclick="toggleHistory()">Game History</div>
+	</div>
+	
+	<div class="history-panel" id="history-panel">
+		<div class="history-header">
+			<h3>Game History</h3>
+			<button class="clear-history-btn" onclick="clearHistory()">Clear History</button>
+		</div>
+		<div class="history-content" id="history-content">
+			<p class="no-games">No games played yet!</p>
+		</div>
+	</div>
+	
 	<script src="ttt.js"></script>	
 </body>
 
