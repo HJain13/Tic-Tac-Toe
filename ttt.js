@@ -3,6 +3,8 @@ var placed = ['', '', '', '', '', '', '', '', '', ''];
 var gOver = 0,
 	score1 = 0,
 	score2 = 0;
+var gameHistory = [];
+var historyVisible = false;
 
 function place(i) {
 	if (gOver != 1) {
@@ -63,6 +65,9 @@ function declare(x) {
 	document.getElementById("p1").style.opacity='0.2';
 	document.getElementById("p2").style.opacity='0.2';	
 	gOver = 1;
+	
+	// Add to game history
+	addToHistory(x + ' Wins', x);
 }
 
 
@@ -79,6 +84,9 @@ function checkTie() {
 		gOver = 1;
 		document.getElementById("p1").style.opacity = '0.2';
 		document.getElementById("p2").style.opacity = '0.2';
+		
+		// Add to game history
+		addToHistory("It's A Draw", 'Draw');
 	}
 }
 
@@ -106,4 +114,70 @@ function reset() {
 	}
 	gOver = 0;
 	document.getElementById("status").innerHTML = "<h1>Tic`Tac`Toe</h1>";
+}
+
+function addToHistory(result, winner) {
+	var timestamp = new Date().toLocaleString();
+	var gameNumber = gameHistory.length + 1;
+	
+	gameHistory.push({
+		gameNumber: gameNumber,
+		result: result,
+		winner: winner,
+		timestamp: timestamp
+	});
+	
+	updateHistoryDisplay();
+}
+
+function updateHistoryDisplay() {
+	var historyContent = document.getElementById('history-content');
+	
+	if (gameHistory.length === 0) {
+		historyContent.innerHTML = '<p class="no-games">No games played yet!</p>';
+		return;
+	}
+	
+	var historyHTML = '';
+	for (var i = gameHistory.length - 1; i >= 0; i--) {
+		var game = gameHistory[i];
+		var winnerClass = game.winner === 'Player 1' ? 'winner-p1' : 
+						 game.winner === 'Player 2' ? 'winner-p2' : 'winner-draw';
+		
+		historyHTML += '<div class="history-item ' + winnerClass + '">' +
+					   '<div class="game-number">Game #' + game.gameNumber + '</div>' +
+					   '<div class="game-result">' + game.result + '</div>' +
+					   '<div class="game-time">' + game.timestamp + '</div>' +
+					   '</div>';
+	}
+	
+	historyContent.innerHTML = historyHTML;
+}
+
+function toggleHistory() {
+	var historyPanel = document.getElementById('history-panel');
+	var toggleBtn = document.getElementById('history-toggle');
+	
+	historyVisible = !historyVisible;
+	
+	if (historyVisible) {
+		historyPanel.style.display = 'block';
+		toggleBtn.innerHTML = 'Hide History';
+		setTimeout(function() {
+			historyPanel.classList.add('show');
+		}, 10);
+	} else {
+		historyPanel.classList.remove('show');
+		toggleBtn.innerHTML = 'Game History';
+		setTimeout(function() {
+			historyPanel.style.display = 'none';
+		}, 300);
+	}
+}
+
+function clearHistory() {
+	if (confirm('Are you sure you want to clear all game history?')) {
+		gameHistory = [];
+		updateHistoryDisplay();
+	}
 }
